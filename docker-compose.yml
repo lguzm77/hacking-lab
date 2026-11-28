@@ -1,0 +1,76 @@
+# A small network of deliberately weak hosts for practising nmap.
+# Separate from the homelab stack: run it from this directory with
+# `docker compose up -d --build`. See README.md.
+#
+# The lab network is internal: no host ports are published and the targets
+# cannot reach the internet. Do not add `ports:` to any service here.
+name: hacking-lab
+
+x-target: &target
+  build: {context: ., target: target}
+  image: hacking-lab-target
+  restart: unless-stopped
+
+services:
+  attacker:
+    build: {context: ., target: attacker}
+    image: hacking-lab-attacker
+    hostname: attacker
+    restart: unless-stopped
+    volumes:
+      - ./scans:/scans
+    networks:
+      lab: {ipv4_address: 10.66.66.5}
+
+  web:
+    <<: *target
+    hostname: web
+    command: [web]
+    networks:
+      lab: {ipv4_address: 10.66.66.10}
+
+  db:
+    image: mariadb:10.11.19
+    hostname: db
+    restart: unless-stopped
+    environment:
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"
+    networks:
+      lab: {ipv4_address: 10.66.66.20}
+
+  cache:
+    image: docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd
+    hostname: cache
+    restart: unless-stopped
+    command: [valkey-server, --protected-mode, "no"]
+    networks:
+      lab: {ipv4_address: 10.66.66.21}
+
+  files:
+    <<: *target
+    hostname: files
+    command: [files]
+    networks:
+      lab: {ipv4_address: 10.66.66.30}
+
+  legacy:
+    <<: *target
+    hostname: legacy
+    command: [legacy]
+    networks:
+      lab: {ipv4_address: 10.66.66.40}
+
+  firewall:
+    <<: *target
+    hostname: firewall
+    command: [firewall]
+    cap_add: [NET_ADMIN] # to load its iptables rules
+    networks:
+      lab: {ipv4_address: 10.66.66.50}
+
+networks:
+  lab:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.66.66.0/24
