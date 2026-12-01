@@ -1,9 +1,10 @@
 # nmap practice lab
 
 A small network of deliberately weak hosts in Docker, plus an attacker
-container with nmap. It is separate from the homelab stack and `deploy.sh`
-never starts it. It runs on a laptop or on the Pi (every image is built for
-`amd64` and `arm64`).
+container with nmap. It started in the
+[homelab](https://github.com/lguzm77/homelab) repository and lives here so it
+stays apart from that stack. It runs on a laptop or on a Raspberry Pi (every
+image is built for `amd64` and `arm64`).
 
 The hosts sit on an internal Docker network, `10.66.66.0/24`. Nothing is
 published on the host's ports and the targets cannot reach the internet, so
