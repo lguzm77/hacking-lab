@@ -55,17 +55,32 @@ ENTER
 STRING cat <<'ART'
 ENTER
 ENTER
-STRING   .-=========================================-.
+STRING        _________________________
 ENTER
-STRING   |                                           |
+STRING       |  [o]          [IIII] (F)|
 ENTER
-STRING   |   Y2K PICS   ***   ->   APPLE PHOTOS      |
+STRING       |   ___________________   |
 ENTER
-STRING   |   .*. retro photo dump in progress .*.    |
+STRING       |  /                   \  |
 ENTER
-STRING   |                                           |
+STRING       | |     .---------.     | |
 ENTER
-STRING   '-=========================================-'
+STRING       | |    /  .-----.  \    | |
+ENTER
+STRING       | |   |  ( ( o ) )  |   | |
+ENTER
+STRING       | |    \  '-----'  /    | |
+ENTER
+STRING       | |     '---------'     | |
+ENTER
+STRING       |  \___________________/  |
+ENTER
+STRING       |  [ Y2K CAM ]    ( REC ) |
+ENTER
+STRING       |_________________________|
+ENTER
+ENTER
+STRING          >> Y2K PICS  ->  APPLE PHOTOS <<
 ENTER
 ENTER
 STRING ART
