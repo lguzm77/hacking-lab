@@ -32,6 +32,27 @@ ENTER
 REM -- wait for Terminal to be ready to accept typing
 DELAY 2500
 
+REM -- print a y2k text banner (single-quoted heredoc, so it types
+REM -- literally and nothing is shell-expanded)
+STRING cat <<'ART'
+ENTER
+ENTER
+STRING   .-=========================================-.
+ENTER
+STRING   |                                           |
+ENTER
+STRING   |   Y2K PICS   ***   ->   ~/Pictures        |
+ENTER
+STRING   |   .*. retro photo dump in progress .*.    |
+ENTER
+STRING   |                                           |
+ENTER
+STRING   '-=========================================-'
+ENTER
+ENTER
+STRING ART
+ENTER
+
 REM -- Set CARD to your card's volume name to force a source, e.g.
 REM --   CARD="UNTITLED"  or  CARD="EOS_DIGITAL"
 REM -- Leave it empty ("") to auto-pick the most recently mounted
