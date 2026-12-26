@@ -32,37 +32,22 @@ ENTER
 REM -- wait for Terminal to be ready to accept typing
 DELAY 2500
 
-REM -- print a retro y2k camera banner (single-quoted heredoc, so the
-REM -- art types literally and nothing is shell-expanded)
+REM -- print a y2k text banner (single-quoted heredoc, so it types
+REM -- literally and nothing is shell-expanded)
 STRING cat <<'ART'
 ENTER
 ENTER
-STRING        _________________________
+STRING   .-=========================================-.
 ENTER
-STRING       |  [o]          [IIII] (F)|
+STRING   |                                           |
 ENTER
-STRING       |   ___________________   |
+STRING   |   Y2K PICS   ***   ->   ~/Pictures        |
 ENTER
-STRING       |  /                   \  |
+STRING   |   .*. retro photo dump in progress .*.    |
 ENTER
-STRING       | |     .---------.     | |
+STRING   |                                           |
 ENTER
-STRING       | |    /  .-----.  \    | |
-ENTER
-STRING       | |   |  ( ( o ) )  |   | |
-ENTER
-STRING       | |    \  '-----'  /    | |
-ENTER
-STRING       | |     '---------'     | |
-ENTER
-STRING       |  \___________________/  |
-ENTER
-STRING       |  [ Y2K CAM ]    ( REC ) |
-ENTER
-STRING       |_________________________|
-ENTER
-ENTER
-STRING          >> Y2K PICS  ->  ~/Pictures <<
+STRING   '-=========================================-'
 ENTER
 ENTER
 STRING ART
