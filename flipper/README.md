@@ -52,3 +52,44 @@ pin the card explicitly by editing the `CARD=""` value in the payload, e.g.
 The copy pipeline (the command the payload types) was tested against a mock
 card: mixed-case extensions matched, non-image files and `.DS_Store` were
 skipped, and the `DCIM/...` tree was preserved.
+
+## `import_to_apple_photos_macos.txt` — SD card into a Photos album (macOS)
+
+Same card-to-Mac flow, but instead of copying to a folder it imports the media
+straight into the **Apple Photos** library, into an album named `y2k pics`
+(created if it doesn't exist).
+
+### Install & run
+
+Identical to the payload above (drop it in `SD Card/badusb/`, mount the card,
+run from **Apps → USB → Bad USB**). On the **first run** macOS shows a one-time
+*"Terminal wants to control Photos"* automation prompt — approve it and re-run;
+a keystroke payload can't click that dialog itself.
+
+### How it works
+
+- Opens Terminal, writes a short helper script via a single-quoted heredoc, and
+  runs it.
+- The script finds all media on the card, then builds an AppleScript that makes
+  the `y2k pics` album if missing and imports the files into it with `osascript`.
+
+### Duplicate handling
+
+- **Source-side (guaranteed):** files with identical content (same SHA-256) are
+  collapsed to one before import, so the same shot in two folders is sent once.
+- **Library-side (best-effort):** Photos' own import duplicate check (on by
+  default) skips images already in the library, so re-running doesn't pile up
+  copies. This part's behavior can vary by macOS version.
+
+### Caveats
+
+- **US keyboard layout required**, same as above (the typed commands add
+  `$ { } '` to the mix).
+- Card selection works exactly like the folder payload (`CARD=""` auto-picks the
+  most recently mounted external volume; set it to pin one).
+- Same extension list as the folder payload.
+
+The shell half was tested against a mock card: byte-identical files collapsed to
+one, non-media and `.DS_Store` skipped, an empty card exits cleanly, and the
+generated AppleScript is well-formed. The `osascript` import into a real Photos
+library was not exercised.
