@@ -1,0 +1,40 @@
+REM ============================================================
+REM  SD Card Photo Export  -  Flipper Zero BadUSB payload (macOS)
+REM ------------------------------------------------------------
+REM  Plug the Flipper into YOUR Mac with the microSD card
+REM  mounted. Running this payload opens Terminal and copies every
+REM  photo/raw/clip from the card into:
+REM      ~/Pictures/SDCardExport/<timestamp>/
+REM  preserving the card's folder layout (e.g. DCIM/...).
+REM
+REM  Put this file in the Flipper's  SD Card/badusb/  folder, then
+REM  run it from  Apps > USB > Bad USB  and pick this payload.
+REM
+REM  REQUIRES a US (or matching) keyboard layout on the Mac -- the
+REM  command contains  / " ( ) | ~  which only type correctly when
+REM  the host layout matches. See CARD= below to pin a specific card.
+REM ============================================================
+
+REM -- Identify as an Apple keyboard so macOS does NOT show the
+REM -- Keyboard Setup Assistant dialog (which would stall the run).
+ID 05ac:0263 Apple Inc. Aluminum Keyboard
+
+REM -- give the host a moment to enumerate the "keyboard"
+DELAY 1500
+
+REM -- open Spotlight and launch Terminal
+GUI SPACE
+DELAY 600
+STRING Terminal
+DELAY 600
+ENTER
+
+REM -- wait for Terminal to be ready to accept typing
+DELAY 2500
+
+REM -- Set CARD to your card's volume name to force a source, e.g.
+REM --   CARD="UNTITLED"  or  CARD="EOS_DIGITAL"
+REM -- Leave it empty ("") to auto-pick the most recently mounted
+REM -- external volume under /Volumes (skips the system disk).
+STRING CARD=""; DEST=~/Pictures/SDCardExport/$(date +%Y%m%d-%H%M%S); if [ -n "$CARD" ]; then SRC="/Volumes/$CARD"; else SRC=$(ls -dt /Volumes/*/ 2>/dev/null | grep -v "/Macintosh HD/" | head -1); SRC="${SRC%/}"; fi; echo "Source: $SRC"; echo "Dest:   $DEST"; mkdir -p "$DEST" && cd "$SRC" && find . -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.heic' -o -iname '*.heif' -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.tif' -o -iname '*.tiff' -o -iname '*.webp' -o -iname '*.raw' -o -iname '*.cr2' -o -iname '*.cr3' -o -iname '*.nef' -o -iname '*.arw' -o -iname '*.orf' -o -iname '*.rw2' -o -iname '*.raf' -o -iname '*.dng' -o -iname '*.mov' -o -iname '*.mp4' \) -print0 | cpio -pdm0 "$DEST" && echo "Copied $(find "$DEST" -type f | wc -l | tr -d ' ') files." && open "$DEST"
+ENTER
