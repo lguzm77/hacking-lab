@@ -52,6 +52,24 @@ STRING #!/bin/bash
 ENTER
 STRING set -euo pipefail
 ENTER
+STRING cat <<'ART'
+ENTER
+ENTER
+STRING   .-=========================================-.
+ENTER
+STRING   |                                           |
+ENTER
+STRING   |   Y2K PICS   ***   ->   APPLE PHOTOS      |
+ENTER
+STRING   |   .*. retro photo dump in progress .*.    |
+ENTER
+STRING   |                                           |
+ENTER
+STRING   '-=========================================-'
+ENTER
+ENTER
+STRING ART
+ENTER
 STRING ALBUM="y2k pics"
 ENTER
 STRING CARD=""
@@ -79,6 +97,8 @@ ENTER
 STRING osascript "$A"
 ENTER
 STRING echo "Done: $COUNT file(s) sent to album \"$ALBUM\" (Photos skips library duplicates)."
+ENTER
+STRING echo "   *~*~*  enjoy your y2k pics  *~*~*"
 ENTER
 STRING rm -f "$LIST" "$A"
 ENTER
