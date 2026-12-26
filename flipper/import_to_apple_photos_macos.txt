@@ -1,0 +1,88 @@
+REM ============================================================
+REM  SD Card -> Apple Photos album  -  Flipper Zero BadUSB (macOS)
+REM ------------------------------------------------------------
+REM  Plug the Flipper into YOUR Mac with the microSD card
+REM  mounted. This payload opens Terminal and imports every
+REM  photo/raw/clip from the card into the Apple Photos library,
+REM  placing them in an album named "y2k pics".
+REM
+REM  Duplicate handling:
+REM   1. Source-side: files with identical content (same SHA-256)
+REM      are collapsed to one before import, so the same shot in
+REM      two folders is sent once.
+REM   2. Library-side: Photos' own import duplicate check (on by
+REM      default) skips images already in the library.
+REM
+REM  Put this file in the Flipper's  SD Card/badusb/  folder, then
+REM  run it from  Apps > USB > Bad USB  and pick this payload.
+REM
+REM  REQUIRES a US (or matching) keyboard layout on the Mac -- the
+REM  typed commands contain / " ( ) | $ { } ' which only type
+REM  correctly when the host layout matches. To pin a specific
+REM  card, set CARD="VOLUME_NAME" in the line below; empty means
+REM  auto-pick the most recently mounted external volume.
+REM
+REM  NOTE: the first run pops a one-time macOS prompt asking to let
+REM  Terminal control Photos (Automation permission). Approve it,
+REM  then re-run; keystroke payloads cannot click that dialog.
+REM ============================================================
+
+REM -- Identify as an Apple keyboard so macOS does NOT show the
+REM -- Keyboard Setup Assistant dialog (which would stall the run).
+ID 05ac:0263 Apple Inc. Aluminum Keyboard
+
+REM -- let the host enumerate the "keyboard"
+DELAY 1500
+
+REM -- open Spotlight and launch Terminal
+GUI SPACE
+DELAY 600
+STRING Terminal
+DELAY 600
+ENTER
+
+REM -- wait for Terminal to be ready to accept typing
+DELAY 2500
+
+REM -- write a helper script to a temp file (single-quoted heredoc,
+REM -- so nothing below is expanded as it is typed), then run it.
+STRING S=$(mktemp); cat > "$S" <<'SH'
+ENTER
+STRING #!/bin/bash
+ENTER
+STRING set -euo pipefail
+ENTER
+STRING ALBUM="y2k pics"
+ENTER
+STRING CARD=""
+ENTER
+STRING if [ -n "$CARD" ]; then SRC="/Volumes/$CARD"; else SRC=$(ls -dt /Volumes/*/ 2>/dev/null | grep -v "/Macintosh HD/" | head -1); SRC="${SRC%/}"; fi
+ENTER
+STRING if [ -z "$SRC" ] || [ ! -d "$SRC" ]; then echo "No card volume found under /Volumes"; exit 1; fi
+ENTER
+STRING echo "Source: $SRC"
+ENTER
+STRING LIST=$(mktemp)
+ENTER
+STRING find "$SRC" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.heic' -o -iname '*.heif' -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.tif' -o -iname '*.tiff' -o -iname '*.webp' -o -iname '*.raw' -o -iname '*.cr2' -o -iname '*.cr3' -o -iname '*.nef' -o -iname '*.arw' -o -iname '*.orf' -o -iname '*.rw2' -o -iname '*.raf' -o -iname '*.dng' -o -iname '*.mov' -o -iname '*.mp4' \) -exec shasum -a 256 {} + | awk '!seen[$1]++ {sub(/^[0-9a-f]+  /,""); print}' > "$LIST"
+ENTER
+STRING COUNT=$(wc -l < "$LIST" | tr -d ' ')
+ENTER
+STRING echo "Unique media files (content-deduped): $COUNT"
+ENTER
+STRING if [ "$COUNT" -eq 0 ]; then echo "Nothing to import"; rm -f "$LIST"; exit 0; fi
+ENTER
+STRING A=$(mktemp)
+ENTER
+STRING { printf '%s\n' 'tell application "Photos"'; printf '%s\n' '  if not (exists album "y2k pics") then make new album named "y2k pics"'; printf '%s\n' '  set theFiles to {}'; while IFS= read -r p; do e=${p//\\/\\\\}; e=${e//\"/\\\"}; printf '  set end of theFiles to POSIX file "%s"\n' "$e"; done < "$LIST"; printf '%s\n' '  import theFiles into album "y2k pics"'; printf '%s\n' 'end tell'; } > "$A"
+ENTER
+STRING osascript "$A"
+ENTER
+STRING echo "Done: $COUNT file(s) sent to album \"$ALBUM\" (Photos skips library duplicates)."
+ENTER
+STRING rm -f "$LIST" "$A"
+ENTER
+STRING SH
+ENTER
+STRING bash "$S"; rm -f "$S"
+ENTER
